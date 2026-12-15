@@ -187,7 +187,7 @@ def export_json_and_html(articles, feed_registry):
         let globalRegistry = {};
         let currentFilterType = 'all';
         let currentFilterTarget = null;
-        const ARTICLE_PREVIEW_WORDS = 60; // Change this to control the collapsed preview length.
+        const ARTICLE_PREVIEW_WORDS = 120; // Change this to control the collapsed preview length.
 
         fetch('articles.json')
             .then(res => res.json())
