@@ -136,6 +136,7 @@ def export_json_and_html(articles, feed_registry):
         .feed-btn { padding-left: 1.25rem; font-size: 0.85rem; opacity: 0.85; }
         .article-card { margin-bottom: 2rem; }
         .article-content { margin: 1rem 0; }
+        .article-preview { margin: 0.75rem 0 0.5rem; }
         .article-content summary { cursor: pointer; font-weight: 600; }
         .article-content .hide-label { display: none; }
         .article-content[open] .show-label { display: none; }
@@ -179,6 +180,7 @@ def export_json_and_html(articles, feed_registry):
         let globalRegistry = {};
         let currentFilterType = 'all';
         let currentFilterTarget = null;
+        const ARTICLE_PREVIEW_WORDS = 60; // Change this to control the collapsed preview length.
 
         fetch('articles.json')
             .then(res => res.json())
@@ -256,6 +258,17 @@ def export_json_and_html(articles, feed_registry):
             renderArticles(filtered);
         }
 
+        function makeArticlePreview(content) {
+            const doc = new DOMParser().parseFromString(content, 'text/html');
+            const words = (doc.body.textContent || '').trim().split(/\\s+/).filter(Boolean);
+            const preview = words.slice(0, ARTICLE_PREVIEW_WORDS).join(' ');
+            const suffix = words.length > ARTICLE_PREVIEW_WORDS ? '…' : '';
+            const paragraph = document.createElement('p');
+            paragraph.className = 'article-preview';
+            paragraph.textContent = preview + suffix;
+            return paragraph.outerHTML;
+        }
+
         function renderArticles(list) {
             const container = document.getElementById('articles-container');
             if (list.length === 0) {
@@ -272,10 +285,11 @@ def export_json_and_html(articles, feed_registry):
                         </header>
                         <h3 style="margin-bottom: 0.5rem;"><a href="${art.link}" target="_blank" style="color: inherit; text-decoration: none;">${art.title}</a></h3>
                         <small style="color: var(--pico-muted-color); display: block; margin-bottom: 1rem;">Category: <b>${art.category}</b></small>
+                        ${makeArticlePreview(art.content)}
                         <details class="article-content">
                             <summary>
-                                <span class="show-label">Read article</span>
-                                <span class="hide-label">Hide article</span>
+                                <span class="show-label">Read full article</span>
+                                <span class="hide-label">Show less</span>
                             </summary>
                             <div class="article-body">${art.content}</div>
                         </details>
