@@ -143,9 +143,13 @@ def export_json_and_html(articles, feed_registry):
         .article-content[open] .hide-label { display: inline; }
         .article-body > :first-child { margin-top: 0; }
         .source-badge { font-size: 0.75rem; text-transform: uppercase; font-weight: bold; padding: 0.2rem 0.5rem; border-radius: 4px; background: var(--pico-secondary-background); color: var(--pico-secondary-inverse); }
+        .nav-toggle { display: none; }
         @media (max-width: 900px) {
             body { display: block; }
             aside { height: auto; position: static; border-right: none; border-bottom: var(--pico-border-width) solid var(--pico-muted-border-color); }
+            .nav-toggle { display: block; width: 100%; margin: 0.75rem 0; }
+            #nav-categories { display: none; }
+            #nav-categories.is-open { display: block; }
         }
     </style>
 </head>
@@ -153,6 +157,9 @@ def export_json_and_html(articles, feed_registry):
     <aside>
         <h4 style="margin-bottom: 1rem;">🔒 Security Feeds</h4>
         <button class="nav-btn active" onclick="filterView('all', null)">🌟 All Feeds Stream</button>
+        <button class="outline secondary nav-toggle" id="nav-toggle" type="button"
+                aria-expanded="false" aria-controls="nav-categories"
+                onclick="toggleCategories()">Show categories</button>
         <div id="nav-categories">Loading categories...</div>
     </aside>
 
@@ -180,7 +187,7 @@ def export_json_and_html(articles, feed_registry):
         let globalRegistry = {};
         let currentFilterType = 'all';
         let currentFilterTarget = null;
-        const ARTICLE_PREVIEW_WORDS = 120; // Change this to control the collapsed preview length.
+        const ARTICLE_PREVIEW_WORDS = 60; // Change this to control the collapsed preview length.
 
         fetch('articles.json')
             .then(res => res.json())
@@ -194,6 +201,14 @@ def export_json_and_html(articles, feed_registry):
             .catch(() => {
                 document.getElementById('articles-container').innerHTML = '<article><p>Failed to load articles.json. Ensure GitHub Actions has run at least once.</p></article>';
             });
+
+        function toggleCategories() {
+            const categories = document.getElementById('nav-categories');
+            const button = document.getElementById('nav-toggle');
+            const isOpen = categories.classList.toggle('is-open');
+            button.setAttribute('aria-expanded', String(isOpen));
+            button.textContent = isOpen ? 'Hide categories' : 'Show categories';
+        }
 
         function toggleTheme() {
             const html = document.documentElement;
