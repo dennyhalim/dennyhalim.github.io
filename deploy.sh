@@ -77,7 +77,7 @@ deploy() {
 
 fetch_news() {
   pip install feedparser trafilatura BeautifulSoup4
-  python scripts/sitegen.py
+  python scripts/newsgen.py
   mv news.html articles.json "$SITE_DIR"
   ls -l
   ls -l "$SITE_DIR"
